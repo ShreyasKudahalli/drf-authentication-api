@@ -2,6 +2,7 @@ from rest_framework import serializers
 from .models import User
 from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth.password_validation import validate_password
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -78,3 +79,25 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
             'email',
             'phone'
         ]
+
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+
+    old_password = serializers.CharField(write_only=True)
+
+    new_password = serializers.CharField(
+        write_only=True,
+        validators=[validate_password]
+    )
+
+    confirm_password = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+
+        if data['new_password'] != data['confirm_password']:
+            raise serializers.ValidationError(
+                "New passwords do not match"
+            )
+
+        return data
