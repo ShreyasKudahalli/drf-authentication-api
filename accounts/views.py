@@ -3,7 +3,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
-from .serializers import RegisterSerializer, LoginSerializer, UpdateProfileSerializer, ChangePasswordSerializer
+from .serializers import RegisterSerializer, LoginSerializer, UpdateProfileSerializer, ChangePasswordSerializer, LogoutSerializer
 
 
 
@@ -128,5 +128,22 @@ class ChangePasswordView(APIView):
             {
                 "message": "Password changed successfully"
             },
+            status=status.HTTP_200_OK
+        )
+
+
+
+class LogoutView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        serializer = LogoutSerializer(data=request.data)
+
+        serializer.is_valid(raise_exception=True)
+
+        return Response(
+            {"message": "Logout successful"},
             status=status.HTTP_200_OK
         )

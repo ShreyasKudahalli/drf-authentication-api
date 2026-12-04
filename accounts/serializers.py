@@ -101,3 +101,23 @@ class ChangePasswordSerializer(serializers.Serializer):
             )
 
         return data
+
+
+
+
+class LogoutSerializer(serializers.Serializer):
+
+    refresh = serializers.CharField()
+
+    def validate(self, data):
+
+        try:
+            token = RefreshToken(data['refresh'])
+            token.blacklist()
+
+        except Exception:
+            raise serializers.ValidationError(
+                "Invalid or expired refresh token"
+            )
+
+        return data
